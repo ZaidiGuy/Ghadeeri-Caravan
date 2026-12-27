@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Ghadeeri Caravan admin</title>
+    <meta name="claude:search" content="Admin panel for a religious travel group website. Staff announce groups, post news-ticker announcements, see newsletter subscribers, and keep a pilgrim list per group with passport numbers, family or individual, photos, passport copies and payment status, with Excel export and import. Navy sidebar with orange and gold accents.">
+    <link rel="icon" href="./asset/image.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { padding-top: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; background: #f3f1ec; }
+        h1, h2, h3, .brand span { font-family: 'Cormorant Garamond', serif; }
+        .shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; }
+        .side { background: var(--navy); color: #fff; padding: 18px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; }
+        .side .brand { margin-bottom: 18px; }
+        .side .brand img { width: 44px; height: 44px; }
+        .side .brand span { font-size: 1.2rem; }
+        .tab { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: #d8d8e4; font: 600 15px system-ui, sans-serif; text-align: left; padding: 12px 12px; border-radius: 9px; cursor: pointer; min-height: 44px; }
+        .tab:hover { background: var(--navy-2); color: #fff; }
+        .tab.on { background: var(--orange); color: var(--navy); }
+        .tab .count { margin-left: auto; background: rgba(255,255,255,.18); border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+        .tab.on .count { background: rgba(30,30,47,.15); }
+        .side .bottom { margin-top: auto; font-size: 12.5px; color: #aab; display: flex; flex-direction: column; gap: 8px; }
+        .side .bottom a { color: #fff; }
+        main { padding: 24px clamp(14px, 3vw, 34px) 60px; }
+        .topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+        .topbar h1 { font-size: 2.1rem; margin-right: auto; }
+        .mode { font-size: 13px; padding: 8px 12px; border-radius: 9px; background: #fff7e6; border: 1px solid #f3d39a; color: #7a4b00; margin-bottom: 16px; }
+        .mode.live { background: #e8f5e9; border-color: #b8dcbc; color: #1d5e22; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+        .stat { background: #fff; border-radius: 12px; padding: 16px; box-shadow: var(--shadow); border-left: 5px solid var(--gold); }
+        .stat b { display: block; font-size: 1.9rem; color: var(--navy); line-height: 1.1; }
+        .stat span { color: var(--muted); font-size: 13.5px; }
+        .stat.orange { border-left-color: var(--orange); } .stat.green { border-left-color: var(--ok); } .stat.red { border-left-color: var(--bad); }
+        .panel { background: #fff; border-radius: 12px; box-shadow: var(--shadow); padding: 18px; margin-bottom: 20px; }
+        .panel h2 { font-size: 1.6rem; margin-bottom: 10px; }
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 14px; }
+        .toolbar label { font: 600 13px system-ui, sans-serif; }
+        .toolbar select, .toolbar input { min-width: 200px; }
+        .btn { font-family: system-ui, sans-serif; font-size: 14.5px; font-weight: 700; padding: 11px 16px; }
+        .btn.small { font-size: 13px; padding: 7px 11px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 700; padding: 10px 8px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+        td { padding: 10px 8px; border-bottom: 1px solid #eee; vertical-align: middle; }
+        tr:hover td { background: #fcfaf4; }
+        .scroll { overflow-x: auto; }
+        .thumb { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #eee; border: 2px solid var(--gold); }
+        .thumb.none { display: grid; place-items: center; color: #999; font-weight: 700; }
+        .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .p-paid { background: #e3f3e4; color: #1d5e22; } .p-advance { background: #e7eefc; color: #23439a; }
+        .p-partial { background: #fff1d9; color: #8a5300; } .p-unpaid { background: #fde7e7; color: #a51d1d; }
+        .s-requested { background: #fff1d9; color: #8a5300; } .s-confirmed { background: #e3f3e4; color: #1d5e22; } .s-cancelled { background: #eee; color: #666; }
+        .doclinks a { font-size: 12.5px; margin-right: 8px; }
+        .row-actions { white-space: nowrap; }
+        .gcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+        .gcard { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
+        .gcard h3 { font-size: 1.45rem; }
+        .bar { height: 8px; background: #eee; border-radius: 99px; overflow: hidden; }
+        .bar i { display: block; height: 100%; background: var(--orange); }
+        dialog { border: 0; border-radius: 14px; padding: 0; width: min(760px, 100% - 24px); max-height: calc(100vh - 40px); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+        dialog::backdrop { background: rgba(30,30,47,.55); }
+        dialog form { padding: 22px; }
+        dialog h2 { font-size: 1.8rem; margin-bottom: 6px; }
+        dialog label { font-family: system-ui, sans-serif; font-size: 13.5px; }
+        .filebox { border: 1px dashed #cfcabd; border-radius: 9px; padding: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 500; }
+        .filebox img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+        .sub { font-size: 12.5px; color: var(--muted); }
+        .login { max-width: 420px; margin: 12vh auto; }
+        .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 600; z-index: 2000; box-shadow: var(--shadow); }
+        .empty-row td { text-align: center; color: var(--muted); padding: 26px; }
+        @media (max-width: 860px) {
+            .shell { grid-template-columns: minmax(0, 1fr); }
+            .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; }
+            .side .brand { margin: 0 8px 0 0; } .side .brand span { display: none; }
+            .tab { padding: 10px; } .tab .count { display: none; }
+            .side .bottom { display: none; }
+        }
+        @media (max-width: 600px) {
+            .stack thead { display: none; }
+            .stack tr { display: grid; padding: 10px 0; border-bottom: 1px solid #eee; }
+            .stack td { border: 0; padding: 3px 0 3px 8.5em; position: relative; min-height: 24px; }
+            .stack td::before { content: attr(data-l); position: absolute; left: 0; width: 8em; color: var(--muted); font-size: 12px; font-weight: 700; }
+            .stack td:empty { display: none; }
+            .toolbar select, .toolbar input { min-width: 0; width: 100%; }
+            .toolbar label { width: 100%; }
+        }
+    </style>
+    <script src="js/config.js"></script>
+    <script src="js/store.js"></script>
+</head>
+<body>
+    <div id="loginView" class="login" hidden>
+        <form class="form-card" id="loginForm">
+            <h1>Admin sign in</h1>
+            <p class="muted">For Ghadeeri Caravan staff only.</p>
+            <div class="form-grid">
+                <label class="full">Email<input type="email" id="loginEmail" required autocomplete="username"></label>
+                <label class="full">Password<input type="password" id="loginPass" required autocomplete="current-password"></label>
+            </div>
+            <div class="form-actions"><button class="btn" type="submit">Sign in</button><a href="index.html">Back to site</a></div>
+            <p class="msg err" id="loginMsg" hidden></p>
+        </form>
+    </div>
+
+    <div class="shell" id="appView" hidden>
+        <aside class="side">
+            <a class="brand" href="index.html"><img src="./asset/image.png" alt="Ghadeeri Caravan"><span>Admin</span></a>
+            <button class="tab on" data-tab="dashboard">Dashboard</button>
+            <button class="tab" data-tab="groups">Groups <span class="count" id="c-groups"></span></button>
+            <button class="tab" data-tab="pilgrims">Pilgrims <span class="count" id="c-pilgrims"></span></button>
+            <button class="tab" data-tab="announcements">Announcements <span class="count" id="c-ann"></span></button>
+            <button class="tab" data-tab="subscribers">Subscribers <span class="count" id="c-subs"></span></button>
+            <div class="bottom">
+                <a href="index.html">View website</a>
+                <a href="#" id="logoutBtn">Sign out</a>
+            </div>
+        </aside>
+        <main>
+            <div id="modeNote" class="mode"></div>
+
+            <!-- Dashboard -->
+            <section data-view="dashboard" style="padding:0">
+                <div class="topbar"><h1>Dashboard</h1>
+                    <button class="btn" data-new="group">Announce a group</button>
+                    <button class="btn ghost" data-new="pilgrim">Add a pilgrim</button></div>
+                <div class="stats" id="dashStats"></div>
+                <div class="panel"><h2>Upcoming groups</h2><div class="gcards" id="dashGroups"></div></div>
+                <div class="panel"><h2>New website registrations</h2><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Group</th><th>Phone</th><th>Type</th><th>Received</th><th></th></tr></thead><tbody id="dashRequests"></tbody></table></div></div>
+            </section>
+
+            <!-- Groups -->
+            <section data-view="groups" hidden style="padding:0">
+                <div class="topbar"><h1>Groups</h1><button class="btn" data-new="group">Announce a group</button></div>
+                <p class="sub" style="margin:-8px 0 14px">Published groups appear on the Ziarat or Hajj/Umrah page and on the home page.</p>
+                <div class="gcards" id="groupList"></div>
+            </section>
+
+            <!-- Pilgrims -->
+            <section data-view="pilgrims" hidden style="padding:0">
+                <div class="topbar"><h1>Pilgrims</h1><button class="btn" data-new="pilgrim">Add a pilgrim</button></div>
+                <div class="toolbar">
+                    <label>Group<select id="pGroup"></select></label>
+                    <label>Search<input id="pSearch" placeholder="Name, passport, phone"></label>
+                    <label>Payment<select id="pPay"><option value="">All</option><option value="paid">Paid in full</option><option value="advance">Advance paid</option><option value="partial">Partial, rest after return</option><option value="unpaid">Not paid yet</option></select></label>
+                </div>
+                <div class="toolbar">
+                    <button class="btn navy small" id="xlsExport">Download Excel</button>
+                    <label class="btn ghost small" style="flex-direction:row;cursor:pointer">Import from Excel<input type="file" id="xlsImport" accept=".xlsx,.xls,.csv" hidden></label>
+                    <button class="btn ghost small" id="xlsTemplate">Blank Excel template</button>
+                </div>
+                <div class="stats" id="pStats"></div>
+                <div class="panel" style="padding:8px 12px"><div class="scroll"><table class="stack">
+                    <thead><tr><th></th><th>Name</th><th>Passport</th><th>Family / individual</th><th>Phone</th><th>Payment</th><th>Paid / total</th><th>Documents</th><th>Status</th><th></th></tr></thead>
+                    <tbody id="pRows"></tbody></table></div></div>
+            </section>
+
+            <!-- Announcements -->
+            <section data-view="announcements" hidden style="padding:0">
+                <div class="topbar"><h1>Announcements</h1></div>
+                <form class="panel" id="annForm">
+                    <h2>Post an announcement</h2>
+                    <p class="sub">Active announcements scroll in the orange news bar on the home page.</p>
+                    <div class="form-grid">
+                        <label class="full">English<textarea id="annText" placeholder="Registration for the 15 Shaban group is now open!"></textarea></label>
+                        <label class="full">Urdu <span class="hint">optional</span><textarea id="annUrdu" lang="ur" dir="rtl"></textarea></label>
+                    </div>
+                    <div class="form-actions"><button class="btn" type="submit">Post announcement</button></div>
+                </form>
+                <div class="panel"><h2>All announcements</h2><div class="scroll"><table class="stack"><thead><tr><th>English</th><th>Urdu</th><th>Posted</th><th>Showing</th><th></th></tr></thead><tbody id="annRows"></tbody></table></div></div>
+            </section>
+
+            <!-- Subscribers -->
+            <section data-view="subscribers" hidden style="padding:0">
+                <div class="topbar"><h1>Newsletter subscribers</h1>
+                    <button class="btn navy small" id="subsExport">Download Excel</button>
+                    <button class="btn ghost small" id="copyPhones">Copy WhatsApp numbers</button>
+                    <button class="btn ghost small" id="copyEmails">Copy emails</button></div>
+                <div class="panel" style="padding:8px 12px"><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>City</th><th>Interested in</th><th>Joined</th><th></th></tr></thead><tbody id="subRows"></tbody></table></div></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Group dialog -->
+    <dialog id="groupDlg">
+        <form method="dialog" id="groupForm">
+            <h2 id="groupDlgTitle">Announce a group</h2>
+            <div class="form-grid">
+                <label class="full">Group name<input id="g-title" required placeholder="15 Shaban in Karbala"></label>
+                <label>Type<select id="g-type"><option value="ziarat">Ziarat</option><option value="umrah">Umrah</option><option value="hajj">Hajj</option></select></label>
+                <label>Occasion<input id="g-event" placeholder="Wiladat Imam Mahdi (a.s)"></label>
+                <label>Departure date<input type="date" id="g-departure"></label>
+                <label>Return date<input type="date" id="g-returnDate"></label>
+                <label>Passports due by<input type="date" id="g-passportDeadline"></label>
+                <label>Days<input type="number" min="1" id="g-days"></label>
+                <label>Price per person (PKR)<input type="number" min="0" step="500" id="g-price"></label>
+                <label>Seats<input type="number" min="1" id="g-seats"></label>
+                <label>Registration<select id="g-status"><option value="open">Open</option><option value="full">Full</option><option value="closed">Closed</option></select></label>
+                <label class="check" style="align-self:end"><input type="checkbox" id="g-published" checked> Show on website</label>
+                <label class="full">Services included <span class="hint">one per line</span><textarea id="g-services">Visa
+Air tickets
+Meals
+Accommodation
+Ziyarat (atraf ziyarat)
+Transportation</textarea></label>
+                <label class="full">Notes for pilgrims<textarea id="g-notes" placeholder="No hidden or registration charges."></textarea></label>
+                <div class="full"><label>Picture</label>
+                    <div class="filebox"><img id="g-imgPrev" alt="" hidden><input type="file" id="g-image" accept="image/*"><button type="button" class="btn ghost small" id="g-imgClear" hidden>Remove picture</button></div></div>
+            </div>
+            <div class="form-actions">
+                <button class="btn" value="save" id="groupSave">Save group</button>
+                <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Pilgrim dialog -->
+    <dialog id="pilDlg">
+        <form method="dialog" id="pilForm">
+            <h2 id="pilDlgTitle">Add a pilgrim</h2>
+            <div class="form-grid">
+                <label class="full">Group<select id="f-groupId" required></select></label>
+                <label>Full name (as on passport)<input id="f-fullName" required></label>
+                <label>Father's / husband's name<input id="f-guardianName"></label>
+                <label>Gender<select id="f-gender"><option value="">Choose</option><option>Male</option><option>Female</option></select></label>
+                <label>Date of birth<input type="date" id="f-dob"></label>
+                <label>Passport number<input id="f-passportNo" style="text-transform:uppercase"></label>
+                <label>Passport expiry<input type="date" id="f-passportExpiry"></label>
+                <label>CNIC<input id="f-cnic" placeholder="42101-1234567-1"></label>
+                <label>Phone / WhatsApp<input type="tel" id="f-phone"></label>
+                <label>City<input id="f-city"></label>
+                <label>Travelling as<select id="f-travelType"><option value="individual">Individual</option><option value="family">Family</option></select></label>
+                <label id="fam1">Family name / head<input id="f-familyName" list="familyList" placeholder="e.g. Zaidi family"><datalist id="familyList"></datalist></label>
+                <label id="fam2">Relation to head<input id="f-relation" placeholder="Self, wife, son…"></label>
+                <label>Payment<select id="f-paymentStatus"><option value="unpaid">Not paid yet</option><option value="advance">Advance paid</option><option value="partial">Partial, rest after return</option><option value="paid">Paid in full</option></select></label>
+                <label>Status<select id="f-status"><option value="confirmed">Confirmed</option><option value="requested">Requested (not confirmed)</option><option value="cancelled">Cancelled</option></select></label>
+                <label>Total amount (PKR)<input type="number" min="0" step="500" id="f-totalAmount"></label>
+                <label>Amount paid (PKR)<input type="number" min="0" step="500" id="f-paidAmount"></label>
+                <label class="full">Payment notes<input id="f-paymentNotes" placeholder="50,000 advance on 2 Jan, rest after return"></label>
+                <div><label>Photo</label><div class="filebox"><img id="f-photoPrev" alt="" hidden><input type="file" id="f-photo" accept="image/*"></div></div>
+                <div><label>Passport copy (PDF or picture)</label><div class="filebox"><span id="f-passportPrev" class="sub"></span><input type="file" id="f-passportCopy" accept="application/pdf,image/*"></div></div>
+                <label class="full" id="famMembersBox" hidden>Family members sent from the website<textarea id="f-familyMembers"></textarea></label>
+                <label class="full">Notes<textarea id="f-notes"></textarea></label>
+            </div>
+            <div class="form-actions">
+                <button class="btn" value="save" id="pilSave">Save pilgrim</button>
+                <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Confirm dialog -->
+    <dialog id="confirmDlg" style="width:min(420px,100% - 24px)">
+        <form method="dialog">
+            <h2 id="confirmTitle">Are you sure?</h2>
+            <p id="confirmText" class="muted"></p>
+            <div class="form-actions"><button class="btn danger" value="yes">Delete</button><button class="btn ghost" value="no">Cancel</button></div>
+        </form>
+    </dialog>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
