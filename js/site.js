@@ -78,23 +78,44 @@
     });
   }
 
-  /* News ticker: shows active announcements from the admin page. */
+  /* News bar: shows active announcements from the admin page, scrolling in a seamless loop. */
   async function mountTicker() {
-    const en = document.querySelector("#ticker-en .news-content");
-    const ur = document.querySelector("#ticker-ur .news-content");
-    if (!en) return;
+    const bar = document.getElementById("ticker");
+    if (!bar) return;
+    const track = bar.querySelector(".ticker-track");
     try {
       const all = await Store.list("announcements");
       const live = all.filter(a => a.active !== false).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-      if (!live.length) return; // keep the default text in the HTML
-      const enTxt = live.filter(a => a.text).map(a => "📢 " + a.text).join("   •   ");
-      const urTxt = live.filter(a => a.textUrdu).map(a => "📢 " + a.textUrdu).join("   •   ");
-      if (enTxt) en.textContent = enTxt + "   •   " + enTxt;
-      if (ur) {
-        if (urTxt) ur.textContent = urTxt + "   •   " + urTxt;
-        else document.getElementById("ticker-ur").hidden = true;
+      if (live.length) {
+        track.innerHTML = "";
+        live.forEach(a => {
+          [[a.text, false], [a.textUrdu, true]].forEach(([t, ur]) => {
+            if (!t) return;
+            const s = document.createElement("span");
+            s.className = "ticker-item" + (ur ? " ur" : "");
+            const inner = document.createElement("bdi");
+            if (ur) { inner.lang = "ur"; inner.dir = "rtl"; }
+            inner.textContent = t;
+            s.appendChild(inner);
+            track.appendChild(s);
+          });
+        });
       }
     } catch (e) { console.warn("ticker", e); }
+    startTicker(bar, track);
+  }
+  function startTicker(bar, track) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const items = [...track.children];
+    if (!items.length) return;
+    // Repeat the items until one set is wider than the bar, then copy that set once so the loop has no gap.
+    const view = bar.querySelector(".ticker-viewport");
+    let guard = 0;
+    while (track.scrollWidth < view.clientWidth && guard++ < 10) items.forEach(i => track.appendChild(i.cloneNode(true)));
+    const setWidth = track.scrollWidth;
+    [...track.children].forEach(i => { const c = i.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); });
+    track.style.setProperty("--ticker-time", Math.max(20, setWidth / 70) + "s"); // about 70px a second
+    track.classList.add("run");
   }
 
   const DEFAULT_IMG = { ziarat: "./asset/ziarat.jpg", umrah: "./asset/kaaba.jpg", hajj: "./asset/kaaba.jpg" };

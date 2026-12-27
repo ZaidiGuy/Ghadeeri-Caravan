@@ -72,19 +72,39 @@ h1, h2, h3 { color: var(--navy); line-height: 1.15; }
     .main-nav a { display: block; padding: 12px 0; font-size: 1.25rem; }
 }
 
-/* ---------- Ticker ---------- */
-.news-ticker {
-    width: 100%; overflow: hidden; background: var(--orange); color: var(--navy);
-    padding: 9px 0; white-space: nowrap; font-size: 1.1rem; font-weight: 700;
+/* ---------- News bar ---------- */
+.ticker {
+    display: flex; align-items: stretch; background: #fff; color: var(--navy);
+    border-bottom: 1px solid var(--line); box-shadow: 0 2px 8px rgba(30, 30, 47, .08);
+    height: 46px; overflow: hidden; position: relative; z-index: 5;
 }
-.news-ticker + .news-ticker { background: #ffad33; }
-.news-content { display: inline-block; white-space: nowrap; animation: scrollNews 40s linear infinite; }
-.news-ticker.reverse .news-content { animation-name: scrollNewsReverse; }
-.news-ticker:hover .news-content { animation-play-state: paused; }
-@keyframes scrollNews { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
-@keyframes scrollNewsReverse { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+.ticker-label {
+    flex: none; display: flex; align-items: center; gap: 9px; padding: 0 22px 0 20px;
+    background: var(--orange); color: var(--navy); font: 700 1.05rem/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.ticker-label .dot { width: 9px; height: 9px; border-radius: 50%; background: #c62828; box-shadow: 0 0 0 0 rgba(198, 40, 40, .6); animation: pulse 1.8s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(198, 40, 40, 0); } 100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0); } }
+.ticker-viewport {
+    flex: 1; overflow: hidden; display: flex; align-items: center;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+.ticker-track { display: flex; width: max-content; white-space: nowrap; padding-left: 16px; }
+.ticker-track.run { animation: tick var(--ticker-time, 40s) linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-item { flex: none; display: flex; align-items: center; font: 600 1.02rem/46px system-ui, -apple-system, 'Segoe UI', sans-serif; padding-right: 26px; }
+.ticker-item.ur { font-family: 'Noto Kufi Arabic', sans-serif; font-size: .98rem; }
+.ticker-item::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-right: 14px; flex: none; }
+@media (max-width: 600px) {
+    .ticker { height: 40px; }
+    .ticker-label { padding: 0 16px 0 12px; font-size: .95rem; }
+    .ticker-item { font-size: .95rem; line-height: 40px; }
+}
 @media (prefers-reduced-motion: reduce) {
-    .news-content { animation: none; white-space: normal; padding: 0 16px; }
+    .ticker-label .dot { animation: none; }
+    .ticker-viewport { overflow-x: auto; }
 }
 
 /* ---------- Hero ---------- */
