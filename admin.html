@@ -54,6 +54,9 @@
         .p-paid { background: #e3f3e4; color: #1d5e22; } .p-advance { background: #e7eefc; color: #23439a; }
         .p-partial { background: #fff1d9; color: #8a5300; } .p-unpaid { background: #fde7e7; color: #a51d1d; }
         .s-requested { background: #fff1d9; color: #8a5300; } .s-confirmed { background: #e3f3e4; color: #1d5e22; } .s-cancelled { background: #eee; color: #666; }
+        .pill.feat { background: var(--orange); color: var(--navy); align-self: flex-start; }
+        .feature-box { background: #fff7e6; border: 1px solid #f3d39a; border-radius: 10px; padding: 12px; }
+        .line-preview { background: #fff; border-left: 4px solid var(--orange); padding: 8px 10px; font-weight: 600; border-radius: 6px; }
         .doclinks a { font-size: 12.5px; margin-right: 8px; }
         .row-actions { white-space: nowrap; }
         .gcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
@@ -170,6 +173,7 @@
                     </div>
                     <div class="form-actions"><button class="btn" type="submit">Post announcement</button></div>
                 </form>
+                <p class="mode" id="annFeatNote" hidden></p>
                 <div class="panel"><h2>All announcements</h2><div class="scroll"><table class="stack"><thead><tr><th>English</th><th>Urdu</th><th>Posted</th><th>Showing</th><th></th></tr></thead><tbody id="annRows"></tbody></table></div></div>
             </section>
 
@@ -200,6 +204,11 @@
                 <label>Seats<input type="number" min="1" id="g-seats"></label>
                 <label>Registration<select id="g-status"><option value="open">Open</option><option value="full">Full</option><option value="closed">Closed</option></select></label>
                 <label class="check" style="align-self:end"><input type="checkbox" id="g-published" checked> Show on website</label>
+                <div class="full feature-box">
+                    <label class="check"><input type="checkbox" id="g-featured"> Feature in the Latest bar <span class="hint">replaces the announcements on the home page while it's ticked</span></label>
+                    <p class="sub" id="g-lineLabel" style="margin-top:6px" hidden>The bar will show:</p>
+                    <p id="g-linePreview" class="line-preview" hidden></p>
+                </div>
                 <label class="full">Services included <span class="hint">one per line</span><textarea id="g-services">Visa
 Air tickets
 Meals

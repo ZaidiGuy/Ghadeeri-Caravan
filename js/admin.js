@@ -87,6 +87,7 @@
         const m = moneySummary(list);
         return `<div class="gcard">
             <span class="sub">${esc(TYPE[g.type] || "")}${g.event ? " · " + esc(g.event) : ""}${g.published === false ? " · hidden from website" : ""}</span>
+            ${g.featured ? `<span class="pill feat">In the Latest bar</span>` : ""}
             <h3>${esc(g.title)}</h3>
             <span>${g.departure ? "Departs " + fmtDate(g.departure) : "Date not set"}${g.price ? " · " + money(g.price) + " PKR" : ""}</span>
             <span class="sub">${list.length}${seats ? " of " + seats : ""} pilgrims · ${esc({ open: "Registration open", full: "Full", closed: "Closed" }[g.status || "open"])}</span>
@@ -94,6 +95,7 @@
             <span class="sub">Collected ${money(m.paid)} PKR · outstanding ${money(m.due)} PKR</span>
             <div class="form-actions" style="margin-top:8px">
                 <button class="btn small navy" data-open-group="${esc(g.id)}">Pilgrim list</button>
+                <button class="btn small ${g.featured ? "ghost" : ""}" data-feature-group="${esc(g.id)}">${g.featured ? "Remove from Latest bar" : "Feature in Latest bar"}</button>
                 ${withActions ? `<button class="btn small ghost" data-edit-group="${esc(g.id)}">Edit</button>
                 <button class="btn small danger" data-del-group="${esc(g.id)}">Delete</button>` : ""}
             </div>
@@ -123,6 +125,16 @@
             : `<tr class="empty-row"><td colspan="6">No new registrations.</td></tr>`;
     }
 
+    function groupLine(g, fmtD) {
+      const parts = ["New group: " + g.title];
+      if (g.departure) parts.push("departs " + fmtD(g.departure));
+      if (g.days) parts.push(g.days + " days");
+      if (g.price) parts.push(Number(g.price).toLocaleString("en-PK") + " PKR per person");
+      if (g.passportDeadline) parts.push("passports due " + fmtD(g.passportDeadline));
+      parts.push((g.status || "open") === "open" ? "register now" : (g.status === "full" ? "group full" : "registration closed"));
+      return parts.join(" · ");
+    }
+
     /* ---------- Groups ---------- */
     function renderGroups() {
         $("groupList").innerHTML = data.groups.length ? data.groups.map(g => groupCardHtml(g, true)).join("") : `<p class="muted">No groups yet.</p>`;
@@ -136,6 +148,8 @@
         $("groupForm").reset();
         if (g) GF.forEach(k => { if (g[k] != null) $("g-" + k).value = g[k]; });
         $("g-published").checked = !g || g.published !== false;
+        $("g-featured").checked = !!(g && g.featured);
+        updateLinePreview();
         $("g-image").value = "";
         showGroupImage();
         $("groupDlg").showModal();
@@ -145,6 +159,16 @@
         prev.hidden = !groupImage; $("g-imgClear").hidden = !groupImage;
         if (groupImage) prev.src = await Store.fileUrl(groupImage.ref).catch(() => "");
     }
+    function formGroup() {
+        const r = {}; GF.forEach(k => r[k] = $("g-" + k).value.trim());
+        return r;
+    }
+    function updateLinePreview() {
+        const on = $("g-featured").checked;
+        $("g-linePreview").hidden = $("g-lineLabel").hidden = !on;
+        if (on) $("g-linePreview").textContent = groupLine(Object.assign(formGroup(), { title: $("g-title").value.trim() || "(group name)" }), fmtDate);
+    }
+    $("groupForm").addEventListener("input", updateLinePreview);
     $("g-imgClear").addEventListener("click", () => { groupImage = null; $("g-image").value = ""; showGroupImage(); });
     $("groupForm").addEventListener("submit", async e => {
         if (!e.submitter || e.submitter.value !== "save") return;
@@ -155,6 +179,7 @@
             GF.forEach(k => rec[k] = $("g-" + k).value.trim());
             ["days", "price", "seats"].forEach(k => rec[k] = rec[k] === "" ? "" : Number(rec[k]));
             rec.published = $("g-published").checked;
+            rec.featured = $("g-featured").checked;
             const file = $("g-image").files[0];
             if (file) groupImage = await Store.upload(file, { public: true });
             rec.image = groupImage;
@@ -367,6 +392,9 @@
 
     /* ---------- Announcements ---------- */
     function renderAnnouncements() {
+        const feat = data.groups.filter(g => g.featured && g.published !== false);
+        $("annFeatNote").hidden = !feat.length;
+        $("annFeatNote").textContent = feat.length ? "Right now the Latest bar is showing featured groups (" + feat.map(g => g.title).join(", ") + "), so these announcements are hidden. Remove the groups from the Latest bar to show them again." : "";
         const list = data.announcements.slice().sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
         $("annRows").innerHTML = list.length ? list.map(a => `<tr>
             <td data-l="English">${esc(a.text)}</td>
@@ -419,6 +447,14 @@
         if (d.new === "group") openGroup();
         else if (d.new === "pilgrim") openPilgrim();
         else if (d.editGroup) openGroup(groupById(d.editGroup));
+        else if (d.featureGroup) {
+            const g = groupById(d.featureGroup);
+            try {
+                const saved = await Store.save("groups", Object.assign({}, g, { featured: !g.featured }));
+                Object.assign(g, saved); renderAll();
+                toast(saved.featured ? "Now showing in the Latest bar" : "Removed from the Latest bar");
+            } catch (err) { failed(err, "update the Latest bar"); }
+        }
         else if (d.openGroup) { $("pGroup").value = d.openGroup; $("pSearch").value = ""; $("pPay").value = ""; renderPilgrims(); showTab("pilgrims"); }
         else if (d.editPil) openPilgrim(data.pilgrims.find(p => p.id === d.editPil));
         else if (d.delGroup) {

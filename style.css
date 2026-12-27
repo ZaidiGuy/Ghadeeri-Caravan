@@ -255,3 +255,5 @@ dialog { margin: auto; }
 .nl-msg { font-weight: 700; padding: 8px; border-radius: 8px; }
 .nl-msg.ok { background: #e8f5e9; color: var(--ok); }
 .nl-msg.err { background: #fdecea; color: var(--bad); }
+a.ticker-item { color: var(--navy); text-decoration: none; }
+a.ticker-item:hover bdi { text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 4px; }

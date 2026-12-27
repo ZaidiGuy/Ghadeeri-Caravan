@@ -84,9 +84,23 @@
     if (!bar) return;
     const track = bar.querySelector(".ticker-track");
     try {
-      const all = await Store.list("announcements");
+      const [all, groups] = await Promise.all([Store.list("announcements"), Store.list("groups").catch(() => [])]);
+      // Featured groups take over the bar; otherwise show the active announcements.
+      const featured = groups.filter(g => g.featured && g.published !== false)
+        .sort((a, b) => (a.departure || "9").localeCompare(b.departure || "9"));
       const live = all.filter(a => a.active !== false).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-      if (live.length) {
+      if (featured.length) {
+        track.innerHTML = "";
+        featured.forEach(g => {
+          const a = document.createElement("a");
+          a.className = "ticker-item";
+          a.href = (g.status || "open") === "open" ? "register.html#" + g.id : (g.type === "ziarat" ? "Ziarat.html" : "Ummrah.html");
+          const b = document.createElement("bdi");
+          b.textContent = groupLine(g, fmtDate);
+          a.appendChild(b);
+          track.appendChild(a);
+        });
+      } else if (live.length) {
         track.innerHTML = "";
         live.forEach(a => {
           [[a.text, false], [a.textUrdu, true]].forEach(([t, ur]) => {
@@ -103,6 +117,15 @@
       }
     } catch (e) { console.warn("ticker", e); }
     startTicker(bar, track);
+  }
+  function groupLine(g, fmtD) {
+    const parts = ["New group: " + g.title];
+    if (g.departure) parts.push("departs " + fmtD(g.departure));
+    if (g.days) parts.push(g.days + " days");
+    if (g.price) parts.push(Number(g.price).toLocaleString("en-PK") + " PKR per person");
+    if (g.passportDeadline) parts.push("passports due " + fmtD(g.passportDeadline));
+    parts.push((g.status || "open") === "open" ? "register now" : (g.status === "full" ? "group full" : "registration closed"));
+    return parts.join(" · ");
   }
   function startTicker(bar, track) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
