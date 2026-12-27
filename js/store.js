@@ -128,7 +128,12 @@
   /* ---------- Demo backend (this browser only) ---------- */
   function localBackend() {
     const key = c => "gc_" + c;
-    const read = c => { try { return JSON.parse(localStorage.getItem(key(c)) || "[]"); } catch (e) { return []; } };
+    // window.GC_SEED (optional, used by the shareable demo copy) fills a collection until this browser saves its own.
+    const seed = c => JSON.parse(JSON.stringify((window.GC_SEED || {})[c] || []));
+    const read = c => {
+      try { const v = localStorage.getItem(key(c)); return v == null ? seed(c) : JSON.parse(v); }
+      catch (e) { return seed(c); }
+    };
     const write = (c, rows) => localStorage.setItem(key(c), JSON.stringify(rows));
     return {
       mode: "local",
