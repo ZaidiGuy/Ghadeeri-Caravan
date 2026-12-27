@@ -12,6 +12,7 @@
 window.GC_CONFIG = {
   supabaseUrl: "",
   supabaseAnonKey: "",
+  siteUrl: "https://zaidiguy.github.io/Ghadeeri-Caravan/",
   whatsapp: "923357223598",
   phone: "+92 335 7223598",
   email: "ghaderikarwan110@gmail.com"

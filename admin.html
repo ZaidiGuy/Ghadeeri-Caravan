@@ -57,6 +57,11 @@
         .pill.feat { background: var(--orange); color: var(--navy); align-self: flex-start; }
         .feature-box { background: #fff7e6; border: 1px solid #f3d39a; border-radius: 10px; padding: 12px; }
         .line-preview { background: #fff; border-left: 4px solid var(--orange); padding: 8px 10px; font-weight: 600; border-radius: 6px; }
+        .n-h { font-size: 1.3rem; margin-top: 18px; }
+        .n-wa { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px; margin-top: 8px; max-height: 260px; overflow: auto; }
+        .n-wa a { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; text-decoration: none; color: var(--navy); font-weight: 600; min-height: 44px; }
+        .n-wa a span { color: #1d8f4e; font-size: 12.5px; white-space: nowrap; }
+        .n-wa a.sent { opacity: .55; text-decoration: line-through; }
         .doclinks a { font-size: 12.5px; margin-right: 8px; }
         .row-actions { white-space: nowrap; }
         .gcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
@@ -258,6 +263,28 @@ Transportation</textarea></label>
                 <button class="btn" value="save" id="pilSave">Save pilgrim</button>
                 <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
             </div>
+        </form>
+    </dialog>
+
+    <!-- Notify dialog -->
+    <dialog id="notifyDlg">
+        <form method="dialog">
+            <h2>Tell subscribers</h2>
+            <p class="sub" id="n-group"></p>
+            <label class="full" style="margin-top:12px">Message<textarea id="n-text" rows="6"></textarea></label>
+            <label class="check" style="margin-top:10px"><input type="checkbox" id="n-onlyType" checked> <span id="n-onlyLabel">Only people interested in this kind of trip</span></label>
+            <p class="sub" id="n-count" style="margin-top:6px"></p>
+            <div class="form-actions"><button type="button" class="btn ghost small" id="n-copy">Copy message</button></div>
+            <h3 class="n-h">Email</h3>
+            <p class="sub">Opens your email app with everyone in BCC, so they can't see each other's addresses. Big lists are split into batches.</p>
+            <div class="form-actions" id="n-email"></div>
+            <h3 class="n-h">SMS</h3>
+            <p class="sub">Opens the messages app on your phone with the numbers and text filled in. Android sends to a whole batch at once; iPhone may only take the first number.</p>
+            <div class="form-actions" id="n-sms"></div>
+            <h3 class="n-h">WhatsApp</h3>
+            <p class="sub">No WhatsApp API needed: each button opens a chat with the message ready, you press send.</p>
+            <div id="n-wa" class="n-wa"></div>
+            <div class="form-actions"><button class="btn" value="done">Done</button></div>
         </form>
     </dialog>
 

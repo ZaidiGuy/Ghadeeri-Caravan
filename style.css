@@ -257,3 +257,18 @@ dialog { margin: auto; }
 .nl-msg.err { background: #fdecea; color: var(--bad); }
 a.ticker-item { color: var(--navy); text-decoration: none; }
 a.ticker-item:hover bdi { text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 4px; }
+
+/* ---------- New group pop-up ---------- */
+.grp-pop { padding: 0; width: min(480px, 100% - 28px); text-align: left; overflow: hidden; }
+.grp-pop .nl-x { color: #fff; z-index: 2; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.grp-img { position: relative; }
+.grp-img img { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; }
+.grp-flag { position: absolute; left: 16px; bottom: 12px; background: var(--orange); color: var(--navy); font: 700 .9rem/1 system-ui, sans-serif; padding: 8px 12px; border-radius: 999px; }
+.grp-body { padding: 16px 24px 18px; display: flex; flex-direction: column; gap: 8px; }
+.grp-body h2 { font-size: 1.8rem; margin: 0; }
+.grp-body dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; }
+.grp-body dt { color: var(--muted); } .grp-body dd { font-weight: 700; }
+.grp-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.grp-actions .btn { flex: 1; text-align: center; }
+.grp-never { font-size: .95rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+.sub { color: var(--muted); font-size: .95rem; }

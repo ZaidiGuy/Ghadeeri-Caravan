@@ -201,12 +201,64 @@
   };
   function markSubscribed() { LS.set("gc_subscribed", "1"); }
 
-  function mountPopup() {
+  /* Pop-ups: a featured new group comes first; the newsletter box only shows on visits without it. */
+  async function mountPopup() {
     const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     if (page === "signup.html" || page === "admin.html") return;
+    if (page !== "register.html") {
+      try {
+        const groups = await Store.list("groups");
+        const fresh = groups.filter(g => g.featured && g.published !== false &&
+            LS.get("gc_grp_" + g.id) !== "never" && LS.get("gc_grp_" + g.id) !== today())
+          .sort((a, b) => (a.departure || "9").localeCompare(b.departure || "9"));
+        if (fresh.length) { setTimeout(() => showGroupPopup(fresh), 2500); return; }
+      } catch (e) { console.warn("group pop-up", e); }
+    }
     if (LS.get("gc_subscribed") === "1") return;
     if (LS.get("gc_popup_day") === today()) return;
     setTimeout(showPopup, 5000);
+  }
+
+  async function showGroupPopup(list) {
+    if (document.querySelector(".nl-pop")) return;
+    const g = list[0];
+    list.forEach(x => LS.set("gc_grp_" + x.id, today()));
+    const dlg = document.createElement("dialog");
+    dlg.className = "nl-pop grp-pop";
+    dlg.setAttribute("aria-labelledby", "grpTitle");
+    const open = (g.status || "open") === "open";
+    const page = g.type === "ziarat" ? "Ziarat.html" : "Ummrah.html";
+    dlg.innerHTML = `
+      <button class="nl-x" type="button" aria-label="Close">&times;</button>
+      <div class="grp-img"><img alt=""><span class="grp-flag">New group announced</span></div>
+      <div class="grp-body">
+        <p class="group-type">${esc(TYPE_LABEL[g.type] || "")}${g.event ? " · " + esc(g.event) : ""}</p>
+        <h2 id="grpTitle">${esc(g.title)}</h2>
+        <dl>
+          ${g.departure ? `<dt>Departure</dt><dd>${fmtDate(g.departure)}</dd>` : ""}
+          ${g.days ? `<dt>Duration</dt><dd>${esc(g.days)} days</dd>` : ""}
+          ${g.passportDeadline ? `<dt>Passports due</dt><dd>${fmtDate(g.passportDeadline)}</dd>` : ""}
+        </dl>
+        ${g.price ? `<p class="price">${esc(fmtMoney(g.price))}<small> per person</small></p>` : ""}
+        <div class="grp-actions">
+          ${open ? `<a class="btn" data-never href="register.html#${esc(g.id)}">Register now</a>` : ""}
+          <a class="btn ghost" href="${page}">See full details</a>
+        </div>
+        ${list.length > 1 ? `<p class="sub">And ${list.length - 1} more new group${list.length > 2 ? "s" : ""}: <a href="index.html#upcoming">see all</a></p>` : ""}
+        <label class="check grp-never"><input type="checkbox"> Don't show me this again</label>
+      </div>`;
+    const img = dlg.querySelector(".grp-img img");
+    img.src = DEFAULT_IMG[g.type] || DEFAULT_IMG.ziarat;
+    if (g.image && g.image.ref) Store.fileUrl(g.image.ref).then(u => { if (u) img.src = u; }).catch(() => {});
+    document.body.appendChild(dlg);
+    const never = () => list.forEach(x => LS.set("gc_grp_" + x.id, "never"));
+    const close = () => { if (dlg.querySelector(".grp-never input").checked) never(); dlg.close(); dlg.remove(); };
+    dlg.querySelector(".nl-x").addEventListener("click", close);
+    dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
+    dlg.addEventListener("cancel", () => { if (dlg.querySelector(".grp-never input").checked) never(); setTimeout(() => dlg.remove(), 0); });
+    const reg = dlg.querySelector("[data-never]");
+    if (reg) reg.addEventListener("click", never);
+    dlg.showModal();
   }
 
   function showPopup() {

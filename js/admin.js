@@ -96,6 +96,7 @@
             <div class="form-actions" style="margin-top:8px">
                 <button class="btn small navy" data-open-group="${esc(g.id)}">Pilgrim list</button>
                 <button class="btn small ${g.featured ? "ghost" : ""}" data-feature-group="${esc(g.id)}">${g.featured ? "Remove from Latest bar" : "Feature in Latest bar"}</button>
+                <button class="btn small ghost" data-notify-group="${esc(g.id)}">Tell subscribers</button>
                 ${withActions ? `<button class="btn small ghost" data-edit-group="${esc(g.id)}">Edit</button>
                 <button class="btn small danger" data-del-group="${esc(g.id)}">Delete</button>` : ""}
             </div>
@@ -189,6 +190,7 @@
             renderAll();
             $("groupDlg").close();
             toast(editingGroup ? "Group updated" : "Group announced");
+            if (!editingGroup && saved.published !== false && data.subscribers.length) openNotify(saved);
         } catch (err) { failed(err, "save the group"); }
         finally { btn.disabled = false; btn.textContent = "Save group"; }
     });
@@ -439,6 +441,56 @@
     $("copyPhones").addEventListener("click", () => copy(data.subscribers.map(s => s.phone).filter(Boolean).join("\n"), "WhatsApp numbers"));
     $("copyEmails").addEventListener("click", () => copy(data.subscribers.map(s => s.email).filter(Boolean).join(", "), "emails"));
 
+
+    /* ---------- Notify subscribers (email, SMS, WhatsApp; no paid API) ---------- */
+    const CFG = window.GC_CONFIG || {};
+    let notifyGroup = null;
+    function waNumber(p) {
+        let d = String(p || "").replace(/\D/g, "");
+        if (d.startsWith("00")) d = d.slice(2);
+        if (d.startsWith("0")) d = "92" + d.slice(1);
+        if (d.length === 10 && d.startsWith("3")) d = "92" + d;
+        return d.length >= 10 ? d : "";
+    }
+    const chunk = (arr, n) => arr.reduce((o, x, i) => (i % n ? o[o.length - 1].push(x) : o.push([x]), o), []);
+    function notifyMessage(g) {
+        const link = (CFG.siteUrl || "").replace(/\/?$/, "/") + "register.html#" + g.id;
+        return "Assalam o Alaikum! Ghadeeri Caravan has announced a new group.\n\n" +
+            groupLine(g, s => new Date(s + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })).replace(/^New group: /, "").replace(/ · register now$/, "") +
+            "\n\nRegister here: " + link + "\nOr WhatsApp us: " + (CFG.phone || "");
+    }
+    function openNotify(g) {
+        notifyGroup = g;
+        $("n-group").textContent = g.title;
+        $("n-text").value = notifyMessage(g);
+        $("n-onlyLabel").textContent = "Only people interested in " + (TYPE[g.type] || "this kind of trip");
+        renderNotify();
+        $("notifyDlg").showModal();
+    }
+    function renderNotify() {
+        const g = notifyGroup; if (!g) return;
+        const only = $("n-onlyType").checked;
+        const subs = data.subscribers.filter(s => !only || !(s.interests || []).length || (s.interests || []).includes(g.type));
+        const emails = [...new Set(subs.map(s => (s.email || "").trim()).filter(e => /@/.test(e)))];
+        const phones = subs.map(s => ({ name: s.name, num: waNumber(s.phone) })).filter(x => x.num);
+        const text = $("n-text").value;
+        const subject = "New group: " + g.title;
+        $("n-count").textContent = `${subs.length} subscribers: ${emails.length} with email, ${phones.length} with a phone number.`;
+        $("n-email").innerHTML = emails.length ? chunk(emails, 40).map((b, i, all) =>
+            `<a class="btn small" href="mailto:${encodeURIComponent(CFG.email || "")}?bcc=${encodeURIComponent(b.join(","))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}">${all.length > 1 ? `Email batch ${i + 1} (${b.length})` : `Email all ${b.length}`}</a>`).join("")
+            : `<span class="sub">No subscriber emails yet.</span>`;
+        $("n-sms").innerHTML = phones.length ? chunk(phones.map(p => "+" + p.num), 20).map((b, i, all) =>
+            `<a class="btn small ghost" href="sms:${b.join(",")}?body=${encodeURIComponent(text)}">${all.length > 1 ? `SMS batch ${i + 1} (${b.length})` : `SMS all ${b.length}`}</a>`).join("")
+            : `<span class="sub">No subscriber phone numbers yet.</span>`;
+        $("n-wa").innerHTML = phones.length ? phones.map(p =>
+            `<a href="https://wa.me/${p.num}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${esc(p.name || "+" + p.num)}<span>Send</span></a>`).join("")
+            : `<span class="sub">No subscriber phone numbers yet.</span>`;
+    }
+    $("n-onlyType").addEventListener("change", renderNotify);
+    $("n-text").addEventListener("input", renderNotify);
+    $("n-wa").addEventListener("click", e => { const a = e.target.closest("a"); if (a) a.classList.add("sent"); });
+    $("n-copy").addEventListener("click", () => copy($("n-text").value, "message"));
+
     /* ---------- Delegated clicks ---------- */
     document.addEventListener("click", async e => {
         const t = e.target.closest("button, input[data-toggle-ann]");
@@ -447,6 +499,7 @@
         if (d.new === "group") openGroup();
         else if (d.new === "pilgrim") openPilgrim();
         else if (d.editGroup) openGroup(groupById(d.editGroup));
+        else if (d.notifyGroup) openNotify(groupById(d.notifyGroup));
         else if (d.featureGroup) {
             const g = groupById(d.featureGroup);
             try {
