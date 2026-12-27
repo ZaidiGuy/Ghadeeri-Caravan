@@ -60,6 +60,7 @@
             btn.disabled = true; btn.textContent = "Saving…";
             try {
                 await Store.save("subscribers", { name, email, phone, city: val("city"), interests });
+                GC.markSubscribed();
                 f.reset();
                 show("JazakAllah! You're subscribed. We'll be in touch when the next group opens.", true);
             } catch (err) {

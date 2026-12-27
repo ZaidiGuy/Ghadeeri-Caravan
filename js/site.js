@@ -149,11 +149,78 @@
     }
   }
 
-  window.GC = { esc, fmtDate, fmtMoney, today, mountGroups, TYPE_LABEL };
+
+  /* Newsletter pop-up: once a day until the visitor subscribes. */
+  const LS = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  function markSubscribed() { LS.set("gc_subscribed", "1"); }
+
+  function mountPopup() {
+    const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    if (page === "signup.html" || page === "admin.html") return;
+    if (LS.get("gc_subscribed") === "1") return;
+    if (LS.get("gc_popup_day") === today()) return;
+    setTimeout(showPopup, 5000);
+  }
+
+  function showPopup() {
+    if (LS.get("gc_subscribed") === "1" || document.querySelector(".nl-pop")) return;
+    LS.set("gc_popup_day", today());
+    const dlg = document.createElement("dialog");
+    dlg.className = "nl-pop";
+    dlg.setAttribute("aria-labelledby", "nlTitle");
+    dlg.innerHTML = `
+      <button class="nl-x" type="button" aria-label="Close">&times;</button>
+      <img src="./asset/image.png" alt="" class="nl-logo">
+      <h2 id="nlTitle">Hear about new groups first</h2>
+      <p>Get a message when the next Ziarat, Umrah or Hajj group opens. Group announcements only, no spam.</p>
+      <form novalidate>
+        <input id="nl-name" placeholder="Your name" autocomplete="name" autofocus>
+        <input id="nl-email" type="email" placeholder="Email" autocomplete="email">
+        <input id="nl-phone" type="tel" placeholder="WhatsApp number" autocomplete="tel">
+        <button class="btn" type="submit">Subscribe</button>
+        <p class="nl-msg" hidden></p>
+      </form>
+      <button class="nl-later" type="button">Maybe later</button>`;
+    document.body.appendChild(dlg);
+    const close = () => { dlg.close(); dlg.remove(); };
+    dlg.querySelector(".nl-x").addEventListener("click", close);
+    dlg.querySelector(".nl-later").addEventListener("click", close);
+    dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
+    dlg.addEventListener("cancel", () => setTimeout(() => dlg.remove(), 0));
+    const msg = dlg.querySelector(".nl-msg");
+    const say = (t, ok) => { msg.textContent = t; msg.className = "nl-msg " + (ok ? "ok" : "err"); msg.hidden = false; };
+    dlg.querySelector("form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const v = id => dlg.querySelector("#" + id).value.trim();
+      const name = v("nl-name"), email = v("nl-email"), phone = v("nl-phone");
+      if (!name) return say("Please enter your name.");
+      if (!email && !phone) return say("Please enter an email or a WhatsApp number.");
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("That email address doesn't look right.");
+      const btn = dlg.querySelector("button[type=submit]");
+      btn.disabled = true; btn.textContent = "Saving…";
+      try {
+        await Store.save("subscribers", { name, email, phone, city: "", interests: [], source: "popup" });
+        markSubscribed();
+        dlg.querySelector("form").innerHTML = `<p class="nl-msg ok">JazakAllah! You're subscribed. We'll be in touch when the next group opens.</p>`;
+        dlg.querySelector(".nl-later").textContent = "Close";
+      } catch (err) {
+        console.error(err);
+        say("Sorry, we couldn't save that. Please try again later.");
+        btn.disabled = false; btn.textContent = "Subscribe";
+      }
+    });
+    dlg.showModal();
+  }
+
+  window.GC = { esc, fmtDate, fmtMoney, today, mountGroups, TYPE_LABEL, markSubscribed };
 
   document.addEventListener("DOMContentLoaded", () => {
     mountChrome();
     mountTicker();
+    mountPopup();
     document.querySelectorAll("[data-groups]").forEach(el => {
       const types = el.dataset.groups === "all" ? null : el.dataset.groups.split(",");
       mountGroups(el, { types, limit: Number(el.dataset.limit) || 0, upcomingOnly: el.dataset.upcoming === "1" });

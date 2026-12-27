@@ -221,3 +221,17 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, a:focus-visible, 
 .page-head { background: var(--navy) center / cover; color: #fff; text-align: center; padding: 64px 16px; }
 .page-head h1 { color: #fff; font-size: clamp(2rem, 5vw, 3rem); }
 .page-head p { font-size: 1.2rem; margin-top: 8px; color: #f1e6c4; }
+
+/* ---------- Newsletter pop-up ---------- */
+dialog { margin: auto; }
+.nl-pop { border: 0; border-radius: 18px; padding: 30px 28px 20px; width: min(440px, 100% - 28px); text-align: center; border-top: 6px solid var(--orange); box-shadow: 0 24px 70px rgba(0, 0, 0, .4); color: var(--ink); }
+.nl-pop::backdrop { background: rgba(30, 30, 47, .6); }
+.nl-pop h2 { font-size: 1.9rem; margin: 6px 0 8px; }
+.nl-pop p { font-size: 1.1rem; }
+.nl-pop form { display: grid; gap: 10px; margin-top: 16px; }
+.nl-logo { width: 64px; margin: 0 auto; }
+.nl-x { position: absolute; top: 8px; right: 10px; width: 44px; height: 44px; border: 0; background: none; font-size: 1.8rem; color: var(--muted); cursor: pointer; }
+.nl-later { margin-top: 10px; background: none; border: 0; color: var(--muted); font: 600 1rem 'Cormorant Garamond', serif; text-decoration: underline; cursor: pointer; min-height: 44px; }
+.nl-msg { font-weight: 700; padding: 8px; border-radius: 8px; }
+.nl-msg.ok { background: #e8f5e9; color: var(--ok); }
+.nl-msg.err { background: #fdecea; color: var(--bad); }
