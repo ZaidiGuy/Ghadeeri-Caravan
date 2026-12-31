@@ -23,6 +23,12 @@ This project is **functional but still in progress**. The website is live in a b
 * **Payment Gateway (Optional)** — If online booking is required.
 * **Hosting & Deployment** — Moving to a production-grade host with a custom domain.
 
+## Admin and database
+
+- `admin.html`: staff page for groups, announcements, pilgrims (passport, photos, PDFs, payments, Excel export/import) and newsletter subscribers.
+- `js/store.js`: one data layer that uses Supabase (free) on the live site, the Claude preview database in the preview, or the browser in demo mode.
+- Setup steps for the free database: see [SETUP.md](SETUP.md).
+
 ## Tech Stack
 
 * **Frontend:** HTML5, CSS3, JavaScript

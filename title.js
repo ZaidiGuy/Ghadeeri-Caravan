@@ -1,48 +1,28 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const elements = document.querySelectorAll(".title");
-
-    function revealOnScroll() {
-        elements.forEach((element) => {
-            const elementTop = element.getBoundingClientRect().top;
-            const windowHeight = window.innerHeight;
-            if (elementTop < windowHeight - 50) {
-                element.classList.add("show");
-            }
+/* Reviews scroller on the home page. */
+{
+    const track = document.getElementById("testimonials");
+    if (track) {
+        const items = [...track.children];
+        let i = 0, timer;
+        const go = n => {
+            i = (n + items.length) % items.length;
+            track.scrollTo({ left: items[i].offsetLeft - track.offsetLeft, behavior: "smooth" });
+        };
+        const restart = () => {
+            clearInterval(timer);
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => go(i + 1), 7000);
+        };
+        document.querySelector(".t-nav .prev").addEventListener("click", () => { go(i - 1); restart(); });
+        document.querySelector(".t-nav .next").addEventListener("click", () => { go(i + 1); restart(); });
+        track.addEventListener("scroll", () => {
+            const w = track.clientWidth || 1;
+            i = Math.round(track.scrollLeft / w);
+        }, { passive: true });
+        track.addEventListener("keydown", e => {
+            if (e.key === "ArrowRight") go(i + 1);
+            if (e.key === "ArrowLeft") go(i - 1);
         });
+        track.tabIndex = 0;
+        restart();
     }
-
-    window.addEventListener("scroll", revealOnScroll);
-    revealOnScroll(); // Run once in case elements are already in view
-});
-
-
-let currentIndex = 0;
-const testimonials = document.querySelectorAll(".testimonial-box");
-
-function showTestimonial(index) {
-    testimonials.forEach((testimonial, i) => {
-        testimonial.classList.remove("active");
-        if (i === index) {
-            testimonial.classList.add("active");
-        }
-    });
 }
-
-function nextTestimonial() {
-    currentIndex = (currentIndex + 1) % testimonials.length;
-    showTestimonial(currentIndex);
-}
-
-function prevTestimonial() {
-    currentIndex = (currentIndex - 1 + testimonials.length) % testimonials.length;
-    showTestimonial(currentIndex);
-}
-
-// Auto-slide every 5 seconds
-setInterval(nextTestimonial, 5000);
-
-// Toggle Mobile Navigation
-
-document.querySelector('.hamburger-menu').addEventListener('click', function() {
-    document.querySelector('.main-nav').classList.toggle('active');
-});

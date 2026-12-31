@@ -3,63 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="./asset/image.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <script src="js/config.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/site.js"></script>
     <title>Newsletter Signup</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #f4f4f4;
-        }
-        .container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-        input, button {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-        button {
-            background: #28a745;
-            color: white;
-            cursor: pointer;
-        }
-    </style>
+    <meta name="claude:search" content="Newsletter sign-up page for Ghadeeri Caravan, a religious travel group. Visitors enter their name, email, WhatsApp number, city and which journeys interest them, to hear when new groups open. White form card with an orange top edge on a navy and gold theme.">
 </head>
 <body>
-    <div class="container">
-        <h2>Subscribe to Our Newsletter</h2>
-        <form id="signupForm">
-            <input type="email" id="email" placeholder="Enter your email" required>
-            <input type="tel" id="phone" placeholder="Enter your phone number" required>
-            <button type="submit">Subscribe</button>
-        </form>
-        <p id="message"></p>
+    <div id="site-header"></div>
+    <div class="page-head" style="background-image:linear-gradient(rgba(30,30,47,.78),rgba(30,30,47,.78)),url(asset/463045120_540062368998081_570775610340395632_n.jpg)">
+        <h1>Stay in the caravan</h1>
+        <p>Be the first to know when a new Ziarat, Umrah or Hajj group is announced</p>
     </div>
-
+    <section>
+        <form class="form-card" id="signupForm" novalidate>
+            <h2>Subscribe to our newsletter</h2>
+            <p class="muted">We send group announcements only, by email or WhatsApp. No spam.</p>
+            <div class="form-grid">
+                <label class="full">Full name<input id="name" required autocomplete="name"></label>
+                <label>Email<input type="email" id="email" autocomplete="email" placeholder="you@example.com"></label>
+                <label>WhatsApp number<input type="tel" id="phone" autocomplete="tel" placeholder="+92 3xx xxxxxxx"></label>
+                <label class="full">City<input id="city" autocomplete="address-level2"></label>
+                <fieldset class="full" style="border:0">
+                    <legend style="font-weight:700;color:var(--navy);margin-bottom:6px">I'm interested in</legend>
+                    <div style="display:flex;gap:18px;flex-wrap:wrap">
+                        <label class="check"><input type="checkbox" id="i-ziarat" checked> Ziarat</label>
+                        <label class="check"><input type="checkbox" id="i-umrah"> Umrah</label>
+                        <label class="check"><input type="checkbox" id="i-hajj"> Hajj</label>
+                    </div>
+                </fieldset>
+            </div>
+            <div class="form-actions"><button class="btn" type="submit" id="submitBtn">Subscribe</button></div>
+            <p id="message" class="msg" hidden></p>
+        </form>
+    </section>
+    <div id="site-footer"></div>
     <script>
-        document.getElementById("signupForm").addEventListener("submit", async function(event) {
-            event.preventDefault();
-            
-            const email = document.getElementById("email").value;
-            const phone = document.getElementById("phone").value;
-            
-            const response = await fetch("http://localhost:5000/subscribe", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, phone })
-            });
-            
-            const result = await response.json();
-            document.getElementById("message").innerText = result.message;
+    {
+        const f = document.getElementById("signupForm");
+        const msg = document.getElementById("message");
+        const show = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "err"); msg.hidden = false; };
+        f.addEventListener("submit", async e => {
+            e.preventDefault();
+            const val = id => document.getElementById(id).value.trim();
+            const name = val("name"), email = val("email"), phone = val("phone");
+            if (!name) return show("Please enter your name.");
+            if (!email && !phone) return show("Please enter an email or a WhatsApp number.");
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show("That email address doesn't look right.");
+            const interests = ["ziarat", "umrah", "hajj"].filter(k => document.getElementById("i-" + k).checked);
+            const btn = document.getElementById("submitBtn");
+            btn.disabled = true; btn.textContent = "Saving…";
+            try {
+                await Store.save("subscribers", { name, email, phone, city: val("city"), interests });
+                GC.markSubscribed();
+                f.reset();
+                show("JazakAllah! You're subscribed. We'll be in touch when the next group opens.", true);
+            } catch (err) {
+                console.error(err);
+                show("Sorry, we couldn't save that. Please try again or message us on WhatsApp.");
+            } finally { btn.disabled = false; btn.textContent = "Subscribe"; }
         });
+    }
     </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

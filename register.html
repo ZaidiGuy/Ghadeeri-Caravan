@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="./asset/image.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <script src="js/config.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/site.js"></script>
+    <title>Register for a group</title>
+    <meta name="claude:search" content="Group registration page for Ghadeeri Caravan, a religious travel group. A pilgrim picks an announced Ziarat, Umrah or Hajj group and sends their details as an individual or a family, and the office confirms by phone. White form card on a navy and gold theme.">
+</head>
+<body>
+    <div id="site-header"></div>
+    <div class="page-head" style="background-image:linear-gradient(rgba(30,30,47,.78),rgba(30,30,47,.78)),url(asset/bk1.jpg)">
+        <h1>Register for a group</h1>
+        <p>Send us your details and our office will call you to confirm your seat</p>
+    </div>
+    <section>
+        <form class="form-card" id="regForm" novalidate>
+            <h2>Registration request</h2>
+            <p class="muted">No payment is taken online. We confirm every registration by phone or WhatsApp.</p>
+            <div class="form-grid">
+                <label class="full">Group<select id="group" required><option value="">Loading groups…</option></select></label>
+                <label class="full">Full name (as on passport)<input id="fullName" required autocomplete="name"></label>
+                <label>Father's / husband's name<input id="guardianName"></label>
+                <label>Gender<select id="gender"><option value="">Choose</option><option>Male</option><option>Female</option></select></label>
+                <label>Phone / WhatsApp<input type="tel" id="phone" required autocomplete="tel" placeholder="+92 3xx xxxxxxx"></label>
+                <label>City<input id="city" autocomplete="address-level2"></label>
+                <label>Passport number <span class="hint">if you have it</span><input id="passportNo" autocomplete="off"></label>
+                <label>Travelling as<select id="travelType"><option value="individual">Individual</option><option value="family">Family</option></select></label>
+                <label class="full" id="familyBox" hidden>Family members travelling with you <span class="hint">one per line: name, relation, passport number</span>
+                    <textarea id="familyMembers" placeholder="Fatima Zaidi, wife, AB1234567"></textarea></label>
+                <label class="full">Anything we should know?<textarea id="notes" placeholder="Wheelchair, room sharing, departure city…"></textarea></label>
+            </div>
+            <div class="form-actions"><button class="btn" type="submit" id="submitBtn">Send registration</button></div>
+            <p id="message" class="msg" hidden></p>
+        </form>
+    </section>
+    <div id="site-footer"></div>
+    <script>
+    {
+        const $ = id => document.getElementById(id);
+        const msg = $("message");
+        const show = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "err"); msg.hidden = false; };
+        $("travelType").addEventListener("change", e => { $("familyBox").hidden = e.target.value !== "family"; });
+
+        let groups = [];
+        Store.list("groups").then(all => {
+            groups = all.filter(g => g.published !== false && (g.status || "open") === "open")
+                        .sort((a, b) => (a.departure || "").localeCompare(b.departure || ""));
+            const sel = $("group");
+            sel.innerHTML = groups.length ? '<option value="">Choose a group</option>' : '<option value="">No group is open right now</option>';
+            groups.forEach(g => {
+                const o = document.createElement("option");
+                o.value = g.id;
+                o.textContent = g.title + (g.departure ? " (" + GC.fmtDate(g.departure) + ")" : "");
+                sel.appendChild(o);
+            });
+            const want = location.hash.slice(1);
+            if (want && groups.some(g => g.id === want)) sel.value = want;
+        }).catch(() => { $("group").innerHTML = '<option value="">Groups could not be loaded</option>'; });
+
+        $("regForm").addEventListener("submit", async e => {
+            e.preventDefault();
+            const v = id => $(id).value.trim();
+            if (!v("group")) return show("Please choose a group.");
+            if (!v("fullName")) return show("Please enter your full name.");
+            if (!v("phone")) return show("Please enter a phone or WhatsApp number.");
+            const g = groups.find(x => x.id === v("group"));
+            const btn = $("submitBtn");
+            btn.disabled = true; btn.textContent = "Sending…";
+            try {
+                await Store.save("pilgrims", {
+                    groupId: g.id, groupTitle: g.title,
+                    fullName: v("fullName"), guardianName: v("guardianName"), gender: v("gender"),
+                    phone: v("phone"), city: v("city"), passportNo: v("passportNo").toUpperCase(),
+                    travelType: v("travelType"), familyName: v("travelType") === "family" ? v("fullName") : "",
+                    familyMembers: v("travelType") === "family" ? v("familyMembers") : "",
+                    notes: v("notes"), status: "requested", paymentStatus: "unpaid", source: "website"
+                });
+                $("regForm").reset(); $("familyBox").hidden = true;
+                show("JazakAllah! We've received your registration for " + g.title + ". Our office will contact you soon.", true);
+            } catch (err) {
+                console.error(err);
+                show("Sorry, we couldn't send that. Please try again or message us on WhatsApp.");
+            } finally { btn.disabled = false; btn.textContent = "Send registration"; }
+        });
+    }
+    </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
