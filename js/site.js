@@ -59,6 +59,7 @@
           <h4>Follow</h4>
           <p><a href="https://www.facebook.com/GhadeeriKarwaan">Facebook</a></p>
           <p><a href="https://www.instagram.com/ghadeerikarwan">Instagram</a></p>
+          <p><a href="https://www.ziyarahcheck.com/operator/ghadeeri-karwaan">Reviews on ZiyarahCheck</a></p>
         </div>
       </div>
       <p class="copy">© ${new Date().getFullYear()} Ghadeeri Caravan. All rights reserved. · <a href="admin.html">Admin</a></p>

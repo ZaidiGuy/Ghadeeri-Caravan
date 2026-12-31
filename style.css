@@ -272,3 +272,13 @@ a.ticker-item:hover bdi { text-decoration: underline; text-decoration-color: var
 .grp-actions .btn { flex: 1; text-align: center; }
 .grp-never { font-size: .95rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
 .sub { color: var(--muted); font-size: .95rem; }
+
+/* ---------- Trust badge ---------- */
+.trust-badge { display: flex; align-items: center; gap: 14px; width: min(560px, 100% - 32px); margin: 28px auto 0; padding: 14px 18px; background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--gold); border-radius: 12px; box-shadow: var(--shadow); text-decoration: none; color: var(--ink); text-align: left; transition: transform .2s, box-shadow .2s; }
+.trust-badge:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(30, 30, 47, .15); }
+.tb-icon { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; }
+.tb-icon svg { width: 26px; height: 26px; fill: var(--gold); }
+.tb-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.tb-text b { font-size: 1.25rem; color: var(--navy); }
+.tb-text span { font-size: 1rem; color: var(--muted); }
+.tb-go { flex: none; font-size: 1.5rem; color: var(--orange); font-weight: 700; }
